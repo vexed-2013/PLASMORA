@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plasmid Analysis — Visual Direction Exploration (3 Directions Side-by-Side)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Global Control Bar & Harness */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Master Top Bar */
+    header.harness-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 17, 23, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .harness-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .harness-badge {
+      background: #2563eb;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .harness-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+    .harness-subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Switchers in Control Bar */
+    .harness-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      background: #1e222d;
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .control-group label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #64748b;
+      padding: 0 8px;
+    }
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .control-btn:hover {
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .control-btn.active {
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Comparison Container Grid */
+    main.comparison-viewport {
+      flex: 1;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      transition: all 0.3s ease;
+      align-items: start;
+    }
+    main.comparison-viewport.split-view {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    main.comparison-viewport.single-view {
+      grid-template-columns: 1fr;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Direction Column Wrapper */
+    .direction-card {
+      background: #141720;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .direction-header {
+      padding: 16px 20px;
+      background: #1a1e2a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dir-badge {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .dir-1-badge { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .dir-2-badge { background: #064e3b; color: #6ee7b7; border: 1px solid #059669; }
+    .dir-3-badge { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .direction-title-wrap h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .direction-title-wrap p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .dir-meta-bar {
+      padding: 10px 20px;
+      background: #161922;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      gap: 16px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .dir-meta-bar span strong {
+      color: #cbd5e1;
+    }
+
+    /* Screen Canvas Frame */
+    .screen-canvas {
+      min-height: 850px;
+      position: relative;
+      overflow-y: auto;
+      max-height: 900px;
+    }
+
+    /* =====================================================================
+       DIRECTION 1: ATELIER BIO-TYPOGRAPHIQUE (Swiss High-Density Editorial)
+       ===================================================================== */
+    .theme-atelier {
+      background: #FAF9F5;
+      color: #1A1A18;
+      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+      padding: 0;
+    }
+    .theme-atelier * {
+      border-color: #E2DFD2;
+    }
+    .theme-atelier .font-mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* Atelier Landing View */
+    .atelier-landing {
+      padding: 40px 32px;
+      background: #FAF9F5;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    .atelier-masthead {
+      border-bottom: 2px solid #1A1A18;
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .atelier-masthead .doc-no {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #737168;
+      letter-spacing: 0.05em;
+    }
+    .atelier-masthead .brand-mark {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .atelier-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .atelier-hero h1 {
+      font-size: 38px;
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #121312;
+    }
+    .atelier-hero h1 span.accent-red {
+      color: #D83018;
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 6px;
+    }
+    .atelier-hero p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #4D4B46;
+      max-width: 540px;
+    }
+    .atelier-cta-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .btn-atelier-primary {
+      background: #1A1A18;
+      color: #FAF9F5;
+      border: 1px solid #1A1A18;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.02em;
+      transition: all 0.15s;
+    }
+    .btn-atelier-primary:hover {
+      background: #D83018;
+      border-color: #D83018;
+    }
+    .btn-atelier-secondary {
+      background: transparent;
+      color: #1A1A18;
+      border: 1px solid #1A1A18;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      cursor: pointer;
+    }
+    .atelier-grid-spec {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #1A1A18;
+      border-bottom: 1px solid #1A1A18;
+    }
+    .atelier-spec-cell {
+      padding: 16px;
+      border-right: 1px solid #E2DFD2;
+    }
+    .atelier-spec-cell:last-child { border-right: none; }
+    .atelier-spec-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #737168;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .atelier-spec-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1A1A18;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* Atelier Workspace View */
+    .atelier-workspace {
+      display: flex;
+      flex-direction: column;
+      background: #FAF9F5;
+      min-height: 100%;
+    }
+    .atelier-topbar {
+      border-bottom: 1px solid #1A1A18;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #F3F1EB;
+    }
+    .atelier-seq-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #EAE6DB;
+      padding: 3px 8px;
+      border: 1px solid #D6D0C0;
+      color: #1A1A18;
+    }
+    .atelier-layout {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      min-height: 700px;
+    }
+    .atelier-sidebar {
+      background: #F3F1EB;
+      border-right: 1px solid #1A1A18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 16px;
+    }
+    .atelier-nav-icon {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #D6D0C0;
+      background: #FAF9F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      cursor: pointer;
+      color: #1A1A18;
+      transition: all 0.15s;
+    }
+    .atelier-nav-icon.active {
+      background: #D83018;
+      color: #FAF9F5;
+      border-color: #D83018;
+    }
+    .atelier-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .atelier-kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid #1A1A18;
+      background: #FFFFFF;
+    }
+    .atelier-kpi {
+      padding: 10px 14px;
+      border-right: 1px solid #E2DFD2;
+    }
+    .atelier-kpi:last-child { border-right: none; }
+    .atelier-kpi-lbl {
+      font-size: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      color: #737168;
+    }
+    .atelier-kpi-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1A1A18;
+      font-family: 'IBM Plex Mono', monospace;
+      margin-top: 2px;
+    }
+
+    .atelier-panels-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .atelier-box {
+      border: 1px solid #1A1A18;
+      background: #FFFFFF;
+    }
+    .atelier-box-head {
+      background: #F3F1EB;
+      border-bottom: 1px solid #1A1A18;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.02em;
+    }
+    .atelier-box-body {
+      padding: 12px;
+    }
+    .atelier-tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .atelier-cutter-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      padding: 3px 7px;
+      background: #F3F1EB;
+      border: 1px solid #1A1A18;
+      color: #1A1A18;
+      cursor: pointer;
+      display: inline-flex;
+      gap: 4px;
+    }
+    .atelier-cutter-tag.cut-single {
+      background: #FAF9F5;
+      border-color: #D83018;
+      color: #D83018;
+      font-weight: 600;
+    }
+    .atelier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .atelier-table th {
+      background: #F3F1EB;
+      border-bottom: 1px solid #1A1A18;
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      color: #55534E;
+    }
+    .atelier-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #EAE6DB;
+    }
+    .atelier-table tr:hover td {
+      background: #FBF8F0;
+    }
+
+    /* =====================================================================
+       DIRECTION 2: DEEP SPECTROMETRY (Luminescent Darkroom / Analytical Console)
+       ===================================================================== */
+    .theme-spectrometry {
+      background: #090B0F;
+      color: #E2E8F0;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0;
+    }
+    .theme-spectrometry * {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Spectrometry Landing View */
+    .spec-landing {
+      padding: 40px 32px;
+      background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 60%), #090B0F;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    .spec-masthead {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .spec-brand-mono {
+      font-size: 13px;
+      font-weight: 700;
+      color: #34D399;
+      letter-spacing: 0.15em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spec-brand-mono::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 10px #10B981;
+    }
+    .spec-status-indicator {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .spec-hero h1 {
+      font-size: 34px;
+      line-height: 1.15;
+      font-weight: 600;
+      color: #F8FAFC;
+      letter-spacing: -0.02em;
+    }
+    .spec-hero h1 span.glow-cyan {
+      color: #22D3EE;
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.4);
+    }
+    .spec-hero p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #94A3B8;
+      max-width: 520px;
+      margin-top: 12px;
+    }
+    .spec-cta-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .btn-spec-primary {
+      background: #10B981;
+      color: #064E3B;
+      font-weight: 700;
+      padding: 10px 20px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid #34D399;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
+      transition: all 0.15s;
+    }
+    .btn-spec-primary:hover {
+      background: #34D399;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.45);
+    }
+    .spec-console-preview {
+      background: #11141D;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spec-terminal-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748B;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 8px;
+    }
+    .spec-seq-line {
+      font-size: 11.5px;
+      color: #38BDF8;
+      letter-spacing: 0.12em;
+      word-break: break-all;
+    }
+
+    /* Spectrometry Workspace View */
+    .spec-workspace {
+      display: flex;
+      flex-direction: column;
+      background: #090B0F;
+      min-height: 100%;
+    }
+    .spec-topbar {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0E1118;
+    }
+    .spec-layout {
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      min-height: 700px;
+    }
+    .spec-sidebar {
+      background: #0B0E14;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 16px;
+    }
+    .spec-nav-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: #131722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #94A3B8;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .spec-nav-icon.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10B981;
+      color: #34D399;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    .spec-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .spec-kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .spec-kpi {
+      background: #11141E;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .spec-kpi-lbl {
+      font-size: 10.5px;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .spec-kpi-num {
+      font-size: 19px;
+      font-weight: 700;
+      color: #38BDF8;
+      margin-top: 4px;
+    }
+    .spec-kpi-num.emerald { color: #34D399; }
+    .spec-kpi-num.amber { color: #FBBF24; }
+
+    .spec-panels-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .spec-box {
+      background: #10131C;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .spec-box-head {
+      background: #151924;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #CBD5E1;
+      font-weight: 600;
+    }
+    .spec-box-body {
+      padding: 14px;
+    }
+    .spec-gel-container {
+      background: #000000;
+      border: 1px solid #1E293B;
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      gap: 20px;
+    }
+    .spec-gel-lane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 70px;
+      position: relative;
+      height: 220px;
+      background: linear-gradient(180deg, #05060A 0%, #0B0E14 100%);
+      border: 1px solid #1E2430;
+      border-radius: 4px;
+    }
+    .spec-gel-well {
+      width: 44px;
+      height: 8px;
+      background: #1E293B;
+      border-radius: 2px;
+      margin-top: 6px;
+    }
+    .spec-gel-band {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 3px;
+      background: #34D399;
+      box-shadow: 0 0 8px #10B981, 0 0 16px rgba(16, 185, 129, 0.6);
+      border-radius: 1px;
+    }
+    .spec-gel-band.ladder {
+      background: #38BDF8;
+      box-shadow: 0 0 6px #0284C7;
+      height: 2px;
+    }
+
+    /* =====================================================================
+       DIRECTION 3: NORDIC SYNCHROTRON (Porcelain / Architectural Quartz)
+       ===================================================================== */
+    .theme-nordic {
+      background: #F8FAF9;
+      color: #1A2421;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 0;
+    }
+    .theme-nordic * {
+      border-color: #E2E8E4;
+    }
+    .theme-nordic .font-mono {
+      font-family: 'Fira Code', monospace;
+    }
+
+    /* Nordic Landing View */
+    .nordic-landing {
+      padding: 44px 36px;
+      background: #F8FAF9;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    .nordic-masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #E2E8E4;
+      padding-bottom: 16px;
+    }
+    .nordic-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0F172A;
+    }
+    .nordic-logo-dot {
+      width: 14px;
+      height: 14px;
+      background: #1D4ED8;
+      border-radius: 3px;
+    }
+    .nordic-hero h1 {
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+    }
+    .nordic-hero h1 span.nordic-blue {
+      color: #1D4ED8;
+    }
+    .nordic-hero p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #475569;
+      max-width: 520px;
+      margin-top: 14px;
+    }
+    .nordic-cta-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .btn-nordic-primary {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid #1D4ED8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.15);
+      transition: all 0.15s;
+    }
+    .btn-nordic-primary:hover {
+      background: #1E40AF;
+    }
+    .nordic-feature-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nordic-pill {
+      font-size: 12px;
+      font-weight: 500;
+      background: #EDF3EF;
+      color: #2D3748;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid #E2E8E4;
+    }
+
+    /* Nordic Workspace View */
+    .nordic-workspace {
+      display: flex;
+      flex-direction: column;
+      background: #F8FAF9;
+      min-height: 100%;
+    }
+    .nordic-topbar {
+      border-bottom: 1px solid #E2E8E4;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFFFF;
+    }
+    .nordic-layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      min-height: 700px;
+    }
+    .nordic-sidebar {
+      background: #FFFFFF;
+      border-right: 1px solid #E2E8E4;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nordic-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748B;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .nordic-nav-link:hover {
+      background: #F1F5F3;
+      color: #0F172A;
+    }
+    .nordic-nav-link.active {
+      background: #EDF3EF;
+      color: #1D4ED8;
+      font-weight: 600;
+    }
+    .nordic-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #F8FAF9;
+    }
+    .nordic-kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .nordic-kpi {
+      background: #FFFFFF;
+      border: 1px solid #E2E8E4;
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .nordic-kpi-lbl {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .nordic-kpi-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0F172A;
+      font-family: 'Fira Code', monospace;
+      margin-top: 4px;
+    }
+
+    .nordic-panels-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .nordic-box {
+      background: #FFFFFF;
+      border: 1px solid #E2E8E4;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .nordic-box-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid #F1F5F3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F172A;
+    }
+    .nordic-box-body {
+      padding: 16px;
+    }
+    .nordic-svg-map-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    /* Common Plasmid Vector SVG elements */
+    .plasmid-svg-vector {
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Rationale drawer */
+    .specs-drawer {
+      background: #141720;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 16px 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      font-size: 12px;
+    }
+    .spec-column h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .spec-column ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #94A3B8;
+    }
+    .spec-column li strong {
+      color: #F8FAFC;
+    }
+
+    /* Floating Interactivity badge */
+    .interactive-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Evaluation Control Bar -->
+  <header class="harness-header">
+    <div class="harness-brand">
+      <span class="harness-badge">Design Phase</span>
+      <div>
+        <div class="harness-title">Plasmid Redesign — Visual Exploration Prototype</div>
+        <div class="harness-subtitle">Evaluating 3 distinct scientific aesthetics side-by-side • 0-based coordinate system preserved</div>
+      </div>
+    </div>
+
+    <div class="harness-controls">
+      <!-- Screen switcher -->
+      <div class="control-group">
+        <label>Screen</label>
+        <button class="control-btn active" onclick="switchScreen('workspace')">Workspace View</button>
+        <button class="control-btn" onclick="switchScreen('landing')">Landing Page</button>
+      </div>
+
+      <!-- Layout switcher -->
+      <div class="control-group">
+        <label>Comparison</label>
+        <button class="control-btn active" onclick="switchLayout('3-col')">3-Way Side-by-Side</button>
+        <button class="control-btn" onclick="switchLayout('split')">Split View</button>
+        <button class="control-btn" onclick="switchLayout('single')">Full Width</button>
+      </div>
+
+      <!-- Enzyme test selector (updates mock digests across all 3 viewports!) -->
+      <div class="control-group">
+        <label>Test Cut</label>
+        <button class="control-btn active" id="btn-cut-3" onclick="selectEnzymeSet(3)">EcoRI + BamHI + HindIII (5 cuts)</button>
+        <button class="control-btn" id="btn-cut-1" onclick="selectEnzymeSet(1)">BamHI Only (Single Cutter)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Viewport containing the 3 directions -->
+  <main class="comparison-viewport" id="viewport-grid">
+
+    <!-- ===================================================================
+         DIRECTION 1: ATELIER BIO-TYPOGRAPHIQUE
+         =================================================================== -->
+    <section class="direction-card" id="dir-card-1">
+      <div class="direction-header">
+        <div class="direction-title-wrap">
+          <h2>1. Atelier Bio-Typographique</h2>
+          <p>Swiss editorial precision, archival vellum ground &amp; vermilion indicators</p>
+        </div>
+        <span class="dir-badge dir-1-badge">Monograph</span>
+      </div>
+      <div class="dir-meta-bar">
+        <span>Type: <strong>IBM Plex Sans / Mono</strong></span>
+        <span>Ground: <strong>#FAF9F5</strong></span>
+        <span>Accent: <strong>#D83018 (Vermilion)</strong></span>
+      </div>
+
+      <div class="screen-canvas theme-atelier">
+        <!-- Landing View -->
+        <div class="atelier-landing screen-view-landing" style="display: none;">
+          <div class="atelier-masthead">
+            <div class="doc-no">REF: NC_005816 // VER. 1.88</div>
+            <div class="brand-mark">Plasmid Engine</div>
+            <div class="doc-no">0-BASED COORD</div>
+          </div>
+
+          <div class="atelier-hero">
+            <h1>Rigorous molecular <br>cloning &amp; <span class="accent-red">restriction analysis</span></h1>
+            <p>A calibrated scientific instrument for sequence digestion, origin-wrapping cleavage mapping, and virtual electrophoresis—built upon Biopython 1.88 verified algorithms.</p>
+            <div class="atelier-cta-row">
+              <button class="btn-atelier-primary" onclick="switchScreen('workspace')">
+                Launch Workspace &rarr;
+              </button>
+              <button class="btn-atelier-secondary">
+                Load pPCP1 Sample (9,609 bp)
+              </button>
+            </div>
+          </div>
+
+          <div class="atelier-grid-spec">
+            <div class="atelier-spec-cell">
+              <div class="atelier-spec-label">Algorithm Base</div>
+              <div class="atelier-spec-val">0-Based Dual Strand</div>
+            </div>
+            <div class="atelier-spec-cell">
+              <div class="atelier-spec-label">Enzyme Library</div>
+              <div class="atelier-spec-val">35 Standard Endonucleases</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workspace View -->
+        <div class="atelier-workspace screen-view-workspace">
+          <div class="atelier-topbar">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <strong style="font-size: 13px; font-weight: 700;">pPCP1 (NC_005816)</strong>
+              <span class="atelier-seq-pill">9,609 BP &bull; CIRCULAR</span>
+            </div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #737168;">
+              GC: 45.3% &bull; VALID DNA
+            </div>
+          </div>
+
+          <div class="atelier-layout">
+            <aside class="atelier-sidebar">
+              <div class="atelier-nav-icon active" title="Restriction Analysis">R</div>
+              <div class="atelier-nav-icon" title="Plasmid Map">M</div>
+              <div class="atelier-nav-icon" title="Gel Simulator">G</div>
+              <div class="atelier-nav-icon" title="Sequence Viewer">S</div>
+            </aside>
+
+            <div class="atelier-content">
+              <div class="atelier-kpi-bar">
+                <div class="atelier-kpi">
+                  <div class="atelier-kpi-lbl">Length</div>
+                  <div class="atelier-kpi-num">9,609 bp</div>
+                </div>
+                <div class="atelier-kpi">
+                  <div class="atelier-kpi-lbl">Topology</div>
+                  <div class="atelier-kpi-num">Circular</div>
+                </div>
+                <div class="atelier-kpi">
+                  <div class="atelier-kpi-lbl">Digest Cuts</div>
+                  <div class="atelier-kpi-num cut-count-display" style="color: #D83018;">5</div>
+                </div>
+                <div class="atelier-kpi">
+                  <div class="atelier-kpi-lbl">Fragments</div>
+                  <div class="atelier-kpi-num fragment-count-display">5</div>
+                </div>
+              </div>
+
+              <!-- Top Panels Split: Circular Map Preview & Single Cutters -->
+              <div class="atelier-panels-split">
+                <div class="atelier-box">
+                  <div class="atelier-box-head">
+                    <span>PLASMID TOPOLOGY MAP</span>
+                    <span>9,609 bp</span>
+                  </div>
+                  <div class="atelier-box-body" style="text-align: center;">
+                    <!-- Circular Plasmid Vector SVG -->
+                    <svg width="180" height="180" viewBox="0 0 200 200" class="plasmid-svg-vector">
+                      <circle cx="100" cy="100" r="70" fill="none" stroke="#E2DFD2" stroke-width="8" />
+                      <!-- Origin marker -->
+                      <line x1="100" y1="20" x2="100" y2="35" stroke="#1A1A18" stroke-width="2" />
+                      <text x="100" y="15" font-size="9" font-family="'IBM Plex Mono'" text-anchor="middle" fill="#737168">0 / 9609</text>
+                      <!-- EcoRI Cuts (546, 1962, 8753) -->
+                      <circle cx="123" cy="33" r="3" fill="#D83018" />
+                      <circle cx="166" cy="122" r="3" fill="#D83018" />
+                      <circle cx="47" cy="54" r="3" fill="#D83018" />
+                      <!-- BamHI Cut (6900) -->
+                      <circle cx="34" cy="126" r="3.5" fill="#1A1A18" />
+                      <!-- Center Text -->
+                      <text x="100" y="97" font-size="11" font-weight="700" font-family="'IBM Plex Sans'" text-anchor="middle" fill="#1A1A18">pPCP1</text>
+                      <text x="100" y="112" font-size="9" font-family="'IBM Plex Mono'" text-anchor="middle" fill="#737168">Circular</text>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="atelier-box">
+                  <div class="atelier-box-head">
+                    <span>UNIQUE CLONING SITES (SINGLE CUTTERS)</span>
+                    <span style="color: #D83018;">8 ENZYMES</span>
+                  </div>
+                  <div class="atelier-box-body">
+                    <div class="atelier-tag-cloud">
+                      <span class="atelier-cutter-tag cut-single">BamHI <span>@6900</span></span>
+                      <span class="atelier-cutter-tag cut-single">HindIII <span>@7835</span></span>
+                      <span class="atelier-cutter-tag cut-single">KpnI <span>@7403</span></span>
+                      <span class="atelier-cutter-tag cut-single">PstI <span>@1095</span></span>
+                      <span class="atelier-cutter-tag cut-single">SphI <span>@9531</span></span>
+                      <span class="atelier-cutter-tag cut-single">NcoI <span>@2454</span></span>
+                      <span class="atelier-cutter-tag cut-single">NruI <span>@334</span></span>
+                      <span class="atelier-cutter-tag cut-single">AatII <span>@6943</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fragment Table -->
+              <div class="atelier-box">
+                <div class="atelier-box-head">
+                  <span>DIGEST FRAGMENT ANALYSIS (SORTED DESCENDING)</span>
+                  <span class="font-mono">Total: 9,609 bp</span>
+                </div>
+                <table class="atelier-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Interval [Start, End)</th>
+                      <th>Length (bp)</th>
+                      <th>% Mass</th>
+                    </tr>
+                  </thead>
+                  <tbody id="atelier-frag-rows">
+                    <tr><td>1</td><td>[1962, 6900)</td><td>4,938 bp</td><td>51.4%</td></tr>
+                    <tr><td>2</td><td>[8753, 546) *origin</td><td>1,402 bp</td><td>14.6%</td></tr>
+                    <tr><td>3</td><td>[546, 1962)</td><td>1,416 bp</td><td>14.7%</td></tr>
+                    <tr><td>4</td><td>[7835, 8753)</td><td>918 bp</td><td>9.6%</td></tr>
+                    <tr><td>5</td><td>[6900, 7835)</td><td>935 bp</td><td>9.7%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DIRECTION 2: DEEP SPECTROMETRY (Luminescent Console / Darkroom)
+         =================================================================== -->
+    <section class="direction-card" id="dir-card-2">
+      <div class="direction-header">
+        <div class="direction-title-wrap">
+          <h2>2. Deep Spectrometry</h2>
+          <p>Analytical darkroom, fluorescent fluorophores &amp; agarose UV simulation</p>
+        </div>
+        <span class="dir-badge dir-2-badge">Analytical</span>
+      </div>
+      <div class="dir-meta-bar">
+        <span>Type: <strong>JetBrains Mono</strong></span>
+        <span>Ground: <strong>#090B0F</strong></span>
+        <span>Accents: <strong>#10B981 &bull; #22D3EE</strong></span>
+      </div>
+
+      <div class="screen-canvas theme-spectrometry">
+        <!-- Landing View -->
+        <div class="spec-landing screen-view-landing" style="display: none;">
+          <div class="spec-masthead">
+            <div class="spec-brand-mono">PLASMID_SPEC_v2</div>
+            <div class="spec-status-indicator">READY // ENGINE: BIOPYTHON_1.88</div>
+          </div>
+
+          <div class="spec-hero">
+            <h1>High-throughput <br><span class="glow-cyan">restriction mapping</span> console</h1>
+            <p>Designed for analytical sequence inspection, optical density simulation, and dual-strand cleavage calculation in low-light laboratory environments.</p>
+            <div class="spec-cta-row">
+              <button class="btn-spec-primary" onclick="switchScreen('workspace')">
+                EXECUTE WORKSPACE &gt;&gt;
+              </button>
+            </div>
+          </div>
+
+          <div class="spec-console-preview">
+            <div class="spec-terminal-bar">
+              <span>INPUT_STREAM: NC_005816.gb</span>
+              <span>TOPOLOGY: CIRCULAR [9,609 bp]</span>
+            </div>
+            <div class="spec-seq-line">
+              0001 TGTAACGAACGGTGCAATAGTGATCCACACCCAACGCCTGAAATCAGATCCAGGGGGTAA
+            </div>
+            <div class="spec-seq-line" style="color: #10B981;">
+              0061 TCTGCTCTCCTGATTCAGGAGAGTTTATGGTCACTTTTGAGACAGTTATGGAAATTAAAA
+            </div>
+          </div>
+        </div>
+
+        <!-- Workspace View -->
+        <div class="spec-workspace screen-view-workspace">
+          <div class="spec-topbar">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="color: #38BDF8; font-weight: 700; font-size: 13px;">NC_005816 (pPCP1)</span>
+              <span style="font-size: 11px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: #38BDF8; padding: 2px 6px; border-radius: 3px;">CIRCULAR // 9,609 BP</span>
+            </div>
+            <div style="font-size: 11px; color: #64748B;">
+              SYS: 0-BASED OFFSET
+            </div>
+          </div>
+
+          <div class="spec-layout">
+            <aside class="spec-sidebar">
+              <div class="spec-nav-icon active" title="Restriction Engine">&lambda;</div>
+              <div class="spec-nav-icon" title="Plasmid Topology">&Omicron;</div>
+              <div class="spec-nav-icon" title="Gel Electrophoresis">&Xi;</div>
+              <div class="spec-nav-icon" title="Sequence Inspector">&sect;</div>
+            </aside>
+
+            <div class="spec-content">
+              <div class="spec-kpi-bar">
+                <div class="spec-kpi">
+                  <div class="spec-kpi-lbl">SEQUENCE_LEN</div>
+                  <div class="spec-kpi-num">9,609 bp</div>
+                </div>
+                <div class="spec-kpi">
+                  <div class="spec-kpi-lbl">ACTIVE_CUTS</div>
+                  <div class="spec-kpi-num emerald cut-count-display">5</div>
+                </div>
+                <div class="spec-kpi">
+                  <div class="spec-kpi-lbl">FRAGMENTS</div>
+                  <div class="spec-kpi-num fragment-count-display">5</div>
+                </div>
+                <div class="spec-kpi">
+                  <div class="spec-kpi-lbl">SINGLE_CUTTERS</div>
+                  <div class="spec-kpi-num amber">8</div>
+                </div>
+              </div>
+
+              <!-- Spectrometry Gel Simulator Box -->
+              <div class="spec-panels-split">
+                <div class="spec-box">
+                  <div class="spec-box-head">
+                    <span>AGAROSE GEL MIGRATION (1.0% GEL)</span>
+                    <span style="color: #34D399; font-size: 11px;">UV FLUORESCENCE</span>
+                  </div>
+                  <div class="spec-box-body">
+                    <div class="spec-gel-container">
+                      <!-- Lane 1: 1kb Ladder -->
+                      <div class="spec-gel-lane">
+                        <div class="spec-gel-well"></div>
+                        <span style="font-size: 9px; color: #64748B; margin-top: 4px;">1kb Ladder</span>
+                        <!-- Bands -->
+                        <div class="spec-gel-band ladder" style="top: 36px;" title="10,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 50px;" title="8,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 70px;" title="6,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 86px;" title="5,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 104px;" title="4,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 128px;" title="3,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 160px;" title="2,000 bp"></div>
+                        <div class="spec-gel-band ladder" style="top: 195px;" title="1,000 bp"></div>
+                      </div>
+
+                      <!-- Lane 2: Digest Sample -->
+                      <div class="spec-gel-lane" id="spec-gel-digest-lane">
+                        <div class="spec-gel-well"></div>
+                        <span style="font-size: 9px; color: #34D399; margin-top: 4px;">Digest</span>
+                        <!-- Bands (EcoRI + BamHI + HindIII) -->
+                        <div class="spec-gel-band" style="top: 88px;" title="4,938 bp (4.9 kb)"></div>
+                        <div class="spec-gel-band" style="top: 180px;" title="1,416 bp (1.4 kb)"></div>
+                        <div class="spec-gel-band" style="top: 182px;" title="1,402 bp (1.4 kb)"></div>
+                        <div class="spec-gel-band" style="top: 202px;" title="935 bp"></div>
+                        <div class="spec-gel-band" style="top: 204px;" title="918 bp"></div>
+                      </div>
+
+                      <!-- Migration scale ticks -->
+                      <div style="font-size: 9px; color: #64748B; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0;">
+                        <span>10 kb -</span>
+                        <span>5 kb -</span>
+                        <span>2 kb -</span>
+                        <span>1 kb -</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Active Cuts Box -->
+                <div class="spec-box">
+                  <div class="spec-box-head">
+                    <span>CUT SITES (0-BASED)</span>
+                    <span style="color: #38BDF8;">SELECTED ENZYMES</span>
+                  </div>
+                  <div class="spec-box-body">
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                      <div style="background: rgba(255, 255, 255, 0.03); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                          <strong style="color: #38BDF8;">EcoRI (GAATTC)</strong>
+                          <span style="color: #64748B;">3 cuts</span>
+                        </div>
+                        <div style="font-size: 11px; color: #CBD5E1; margin-top: 4px;">@546, @1962, @8753</div>
+                      </div>
+
+                      <div style="background: rgba(255, 255, 255, 0.03); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                          <strong style="color: #34D399;">BamHI (GGATCC)</strong>
+                          <span style="color: #34D399;">1 cut (Unique)</span>
+                        </div>
+                        <div style="font-size: 11px; color: #CBD5E1; margin-top: 4px;">@6900</div>
+                      </div>
+
+                      <div style="background: rgba(255, 255, 255, 0.03); padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <div style="display: flex; justify-content: space-between; font-size: 11px;">
+                          <strong style="color: #34D399;">HindIII (AAGCTT)</strong>
+                          <span style="color: #34D399;">1 cut (Unique)</span>
+                        </div>
+                        <div style="font-size: 11px; color: #CBD5E1; margin-top: 4px;">@7835</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DIRECTION 3: NORDIC SYNCHROTRON (Porcelain / Architectural Quartz)
+         =================================================================== -->
+    <section class="direction-card" id="dir-card-3">
+      <div class="direction-header">
+        <div class="direction-title-wrap">
+          <h2>3. Nordic Synchrotron</h2>
+          <p>Scandinavian clinical functionalism, quartz negative space &amp; deep cobalt</p>
+        </div>
+        <span class="dir-badge dir-3-badge">Functional</span>
+      </div>
+      <div class="dir-meta-bar">
+        <span>Type: <strong>Plus Jakarta Sans</strong></span>
+        <span>Ground: <strong>#F8FAF9</strong></span>
+        <span>Accent: <strong>#1D4ED8 (Alpine Blue)</strong></span>
+      </div>
+
+      <div class="screen-canvas theme-nordic">
+        <!-- Landing View -->
+        <div class="nordic-landing screen-view-landing" style="display: none;">
+          <div class="nordic-masthead">
+            <div class="nordic-brand">
+              <div class="nordic-logo-dot"></div>
+              <span>SynchroPlasmid</span>
+            </div>
+            <div style="font-size: 12px; color: #64748B;">
+              Lund Biophysics Architecture
+            </div>
+          </div>
+
+          <div class="nordic-hero">
+            <h1>Calibrated plasmid <br><span class="nordic-blue">digest architecture</span></h1>
+            <p>A tranquil, high-density scientific workspace for molecular biologists. Designed with ergonomic contrast ratios to eliminate cognitive fatigue during extended sequence verification.</p>
+            <div class="nordic-cta-row">
+              <button class="btn-nordic-primary" onclick="switchScreen('workspace')">
+                Launch Scientific Workspace &rarr;
+              </button>
+            </div>
+          </div>
+
+          <div class="nordic-feature-pills">
+            <span class="nordic-pill">&bull; Circular Cleavage Simulation</span>
+            <span class="nordic-pill">&bull; Log10 Gel Electrophoresis</span>
+            <span class="nordic-pill">&bull; GenBank CDS Feature Annotations</span>
+          </div>
+        </div>
+
+        <!-- Workspace View -->
+        <div class="nordic-workspace screen-view-workspace">
+          <div class="nordic-topbar">
+            <div>
+              <h3 style="font-size: 14px; font-weight: 700; color: #0F172A;">NC_005816 &bull; Yersinia pestis pPCP1</h3>
+              <p style="font-size: 11.5px; color: #64748B;">9,609 bp &bull; Circular Topology &bull; 0-based coordinates</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <span style="font-size: 11px; background: #EDF3EF; color: #166534; font-weight: 600; padding: 4px 8px; border-radius: 4px;">Engine Ready</span>
+            </div>
+          </div>
+
+          <div class="nordic-layout">
+            <aside class="nordic-sidebar">
+              <div class="nordic-nav-link active">
+                <span>Restriction Digest</span>
+              </div>
+              <div class="nordic-nav-link">
+                <span>Plasmid Map</span>
+              </div>
+              <div class="nordic-nav-link">
+                <span>Virtual Gel</span>
+              </div>
+              <div class="nordic-nav-link">
+                <span>Sequence Viewer</span>
+              </div>
+            </aside>
+
+            <div class="nordic-content">
+              <div class="nordic-kpi-bar">
+                <div class="nordic-kpi">
+                  <div class="nordic-kpi-lbl">Plasmid Length</div>
+                  <div class="nordic-kpi-num">9,609 bp</div>
+                </div>
+                <div class="nordic-kpi">
+                  <div class="nordic-kpi-lbl">Digest Cleavages</div>
+                  <div class="nordic-kpi-num cut-count-display" style="color: #1D4ED8;">5 cuts</div>
+                </div>
+                <div class="nordic-kpi">
+                  <div class="nordic-kpi-lbl">Fragments Yield</div>
+                  <div class="nordic-kpi-num fragment-count-display">5</div>
+                </div>
+                <div class="nordic-kpi">
+                  <div class="nordic-kpi-lbl">Unique Cutters</div>
+                  <div class="nordic-kpi-num" style="color: #059669;">8</div>
+                </div>
+              </div>
+
+              <!-- Nordic Feature Map & Cut Sites -->
+              <div class="nordic-panels-split">
+                <div class="nordic-box">
+                  <div class="nordic-box-head">
+                    <span>Circular Plasmid Topology</span>
+                    <span style="font-size: 11px; color: #64748B;">pPCP1 Architecture</span>
+                  </div>
+                  <div class="nordic-box-body">
+                    <div class="nordic-svg-map-wrap">
+                      <svg width="170" height="170" viewBox="0 0 200 200" class="plasmid-svg-vector">
+                        <!-- Dual Concentric Clean Rings -->
+                        <circle cx="100" cy="100" r="68" fill="none" stroke="#E2E8E4" stroke-width="6" />
+                        <!-- Features Track (CDS, rep_origin) -->
+                        <path d="M 100 32 A 68 68 0 0 1 168 100" fill="none" stroke="#1D4ED8" stroke-width="6" />
+                        <path d="M 32 100 A 68 68 0 0 1 100 32" fill="none" stroke="#10B981" stroke-width="6" />
+                        <!-- Clean tick lines -->
+                        <line x1="100" y1="24" x2="100" y2="34" stroke="#0F172A" stroke-width="2" />
+                        <!-- Needle markers -->
+                        <circle cx="123" cy="33" r="3" fill="#E11D48" />
+                        <circle cx="166" cy="122" r="3" fill="#E11D48" />
+                        <circle cx="47" cy="54" r="3" fill="#E11D48" />
+                        <circle cx="34" cy="126" r="3" fill="#1D4ED8" />
+                        <text x="100" y="98" font-size="12" font-weight="700" text-anchor="middle" fill="#0F172A">9,609 bp</text>
+                        <text x="100" y="112" font-size="9" text-anchor="middle" fill="#64748B">Circular DNA</text>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="nordic-box">
+                  <div class="nordic-box-head">
+                    <span>Digest Fragments (0-based)</span>
+                    <span style="font-size: 11px; color: #1D4ED8;">Mass Order</span>
+                  </div>
+                  <div class="nordic-box-body">
+                    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+                      <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F1F5F3;">
+                        <span class="font-mono">1. [1962, 6900)</span>
+                        <strong class="font-mono">4,938 bp (51.4%)</strong>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F1F5F3;">
+                        <span class="font-mono">2. [546, 1962)</span>
+                        <strong class="font-mono">1,416 bp (14.7%)</strong>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F1F5F3;">
+                        <span class="font-mono">3. [8753, 546) *origin</span>
+                        <strong class="font-mono">1,402 bp (14.6%)</strong>
+                      </div>
+                      <div style="display: flex; justify-content: space-between; padding: 6px 0;">
+                        <span class="font-mono">4. [6900, 7835)</span>
+                        <strong class="font-mono">935 bp (9.7%)</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Technical Spec Drawer -->
+  <footer class="specs-drawer">
+    <div class="spec-column">
+      <h4 style="color: #F87171;">Direction 1: Atelier Bio-Typographique</h4>
+      <ul>
+        <li><strong>Strengths:</strong> Peer-reviewed monograph authority, unmatched typographic rigor, extremely high text density without fatigue.</li>
+        <li><strong>Weaknesses:</strong> Light mode only; less natural for UV gel fluorescence visualization.</li>
+        <li><strong>Design Tokens:</strong> Ground #FAF9F5, Ink #1A1A18, Vermilion #D83018, Hairline #E2DFD2.</li>
+      </ul>
+    </div>
+
+    <div class="spec-column">
+      <h4 style="color: #34D399;">Direction 2: Deep Spectrometry</h4>
+      <ul>
+        <li><strong>Strengths:</strong> Authentic laboratory darkroom feel, sensational UV agarose gel fluorescence, zero glare during nocturnal research.</li>
+        <li><strong>Weaknesses:</strong> Higher contrast might feel intense for long prose reading; requires disciplined accent governance.</li>
+        <li><strong>Design Tokens:</strong> Void #090B0F, Plate #11141E, Phosphor #10B981, Cyan #22D3EE.</li>
+      </ul>
+    </div>
+
+    <div class="spec-column">
+      <h4 style="color: #60A5FA;">Direction 3: Nordic Synchrotron (Recommended)</h4>
+      <ul>
+        <li><strong>Strengths:</strong> Highest daily usability, serene cognitive balance, pristine vector clarity on circular plasmid maps, effortless mobile adaptation.</li>
+        <li><strong>Weaknesses:</strong> Needs intentional character in typography to prevent feeling like standard high-end medical software.</li>
+        <li><strong>Design Tokens:</strong> Quartz #F8FAF9, Surface #FFFFFF, Alpine Cobalt #1D4ED8, Sage #EDF3EF.</li>
+      </ul>
+    </div>
+  </footer>
+
+  <div class="interactive-toast">
+    <span>💡 Toggle <strong>Screen</strong> (Workspace &harr; Landing) or <strong>Test Cut</strong> in top bar to test live reactivity.</span>
+  </div>
+
+  <script>
+    function switchScreen(view) {
+      document.querySelectorAll('.control-group button').forEach(b => {
+        if (b.textContent.toLowerCase().includes('workspace') && view === 'workspace') b.classList.add('active');
+        else if (b.textContent.toLowerCase().includes('landing') && view === 'landing') b.classList.add('active');
+        else if (b.textContent.toLowerCase().includes('workspace') || b.textContent.toLowerCase().includes('landing')) b.classList.remove('active');
+      });
+
+      if (view === 'landing') {
+        document.querySelectorAll('.screen-view-landing').forEach(el => el.style.display = 'flex');
+        document.querySelectorAll('.screen-view-workspace').forEach(el => el.style.display = 'none');
+      } else {
+        document.querySelectorAll('.screen-view-landing').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.screen-view-workspace').forEach(el => el.style.display = 'flex');
+      }
+    }
+
+    function switchLayout(mode) {
+      const grid = document.getElementById('viewport-grid');
+      grid.classList.remove('split-view', 'single-view');
+      document.querySelectorAll('.control-group button').forEach(b => {
+        if (b.textContent.includes('3-Way') && mode === '3-col') b.classList.add('active');
+        else if (b.textContent.includes('Split') && mode === 'split') b.classList.add('active');
+        else if (b.textContent.includes('Full Width') && mode === 'single') b.classList.add('active');
+        else if (b.textContent.includes('3-Way') || b.textContent.includes('Split') || b.textContent.includes('Full Width')) b.classList.remove('active');
+      });
+
+      if (mode === 'split') {
+        grid.classList.add('split-view');
+      } else if (mode === 'single') {
+        grid.classList.add('single-view');
+      }
+    }
+
+    function selectEnzymeSet(count) {
+      const btn3 = document.getElementById('btn-cut-3');
+      const btn1 = document.getElementById('btn-cut-1');
+      if (count === 3) {
+        btn3.classList.add('active');
+        btn1.classList.remove('active');
+        document.querySelectorAll('.cut-count-display').forEach(el => el.textContent = '5');
+        document.querySelectorAll('.fragment-count-display').forEach(el => el.textContent = '5');
+        // Restore 5 bands in gel
+        const gelLane = document.getElementById('spec-gel-digest-lane');
+        gelLane.innerHTML = `
+          <div class="spec-gel-well"></div>
+          <span style="font-size: 9px; color: #34D399; margin-top: 4px;">Digest</span>
+          <div class="spec-gel-band" style="top: 88px;" title="4,938 bp (4.9 kb)"></div>
+          <div class="spec-gel-band" style="top: 180px;" title="1,416 bp (1.4 kb)"></div>
+          <div class="spec-gel-band" style="top: 182px;" title="1,402 bp (1.4 kb)"></div>
+          <div class="spec-gel-band" style="top: 202px;" title="935 bp"></div>
+          <div class="spec-gel-band" style="top: 204px;" title="918 bp"></div>
+        `;
+        document.getElementById('atelier-frag-rows').innerHTML = `
+          <tr><td>1</td><td>[1962, 6900)</td><td>4,938 bp</td><td>51.4%</td></tr>
+          <tr><td>2</td><td>[8753, 546) *origin</td><td>1,402 bp</td><td>14.6%</td></tr>
+          <tr><td>3</td><td>[546, 1962)</td><td>1,416 bp</td><td>14.7%</td></tr>
+          <tr><td>4</td><td>[7835, 8753)</td><td>918 bp</td><td>9.6%</td></tr>
+          <tr><td>5</td><td>[6900, 7835)</td><td>935 bp</td><td>9.7%</td></tr>
+        `;
+      } else {
+        btn1.classList.add('active');
+        btn3.classList.remove('active');
+        document.querySelectorAll('.cut-count-display').forEach(el => el.textContent = '1');
+        document.querySelectorAll('.fragment-count-display').forEach(el => el.textContent = '1');
+        // Single cut yields 1 full-length linearized band of 9,609 bp
+        const gelLane = document.getElementById('spec-gel-digest-lane');
+        gelLane.innerHTML = `
+          <div class="spec-gel-well"></div>
+          <span style="font-size: 9px; color: #34D399; margin-top: 4px;">BamHI (1 cut)</span>
+          <div class="spec-gel-band" style="top: 38px;" title="9,609 bp (linearized vector)"></div>
+        `;
+        document.getElementById('atelier-frag-rows').innerHTML = `
+          <tr><td>1</td><td>[6900, 6900) *linearized</td><td>9,609 bp</td><td>100.0%</td></tr>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

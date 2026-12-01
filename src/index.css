@@ -1,0 +1,120 @@
+﻿@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+/* FOUR BASES — INK THEME */
+[data-theme="ink"] {
+  color-scheme: dark;
+
+  --bg: #101316;
+  --panel: #181c20;
+  --raised: #20252a;
+  --sunken: #181c20;
+  --line: #2e343a;
+  --control-line: #6b7278;
+  --text: #ece8dc;
+  --muted: #9aa0a5;
+
+  --base-a: #2fc596;
+  --base-c: #4aa3df;
+  --base-g: #f0b429;
+  --base-t: #f07a3c;
+
+  --base-a-letter: #2fc596;
+  --base-c-letter: #4aa3df;
+  --base-g-letter: #f0b429;
+  --base-t-letter: #f07a3c;
+
+  --base-a-on: #101316;
+  --base-c-on: #101316;
+  --base-g-on: #101316;
+  --base-t-on: #101316;
+
+  --feature-dark: #ece8dc;
+  --feature-mid: #9aa0a5;
+  --feature-light: #6b7278;
+
+  --focus-ring: 2px solid var(--text);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-interface: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+/* FOUR BASES — PAPER THEME */
+[data-theme="paper"] {
+  color-scheme: light;
+
+  --bg: #f2efe6;
+  --panel: #faf8f2;
+  --raised: #e9e5da;
+  --sunken: #e9e5da;
+  --line: #d4cfc0;
+  --control-line: #8a8c8e;
+  --text: #15181c;
+  --muted: #5b5f63;
+
+  --base-a: #00795a;
+  --base-c: #0060a0;
+  --base-g: #b87400;
+  --base-t: #a8380c;
+
+  --base-a-letter: #00795a;
+  --base-c-letter: #0060a0;
+  --base-g-letter: #8a5700;
+  --base-t-letter: #a8380c;
+
+  --base-a-on: #f2efe6;
+  --base-c-on: #f2efe6;
+  --base-g-on: #15181c;
+  --base-t-on: #f2efe6;
+
+  --feature-dark: #15181c;
+  --feature-mid: #5b5f63;
+  --feature-light: #8a8c8e;
+
+  --focus-ring: 2px solid var(--text);
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-interface: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+:root {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #f2efe6;
+  color: #15181c;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+[data-theme] {
+  font-family: var(--font-interface);
+}
+
+[data-theme] ::selection {
+  background-color: var(--text);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
