@@ -10,5 +10,8 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    allowedHosts: ["sb-7idoru6b8naz.vercel.run"],
+  },
 })
 
